@@ -1,7 +1,15 @@
+import Hero from "./components/Hero";
+import NavBar from "./components/NavBar";
+import Routine from "./components/Routine";
+
 const App = () => {
   return (
-    <div >App</div>
-  )
-}
+    <div>
+      <NavBar />
+      <Hero />
+      <Routine/>
+    </div>
+  );
+};
 
-export default App
+export default App;
