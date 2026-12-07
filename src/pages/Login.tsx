@@ -1,0 +1,138 @@
+import { useState } from "react";
+import Button from "../components/Button";
+import { IoMdEyeOff } from "react-icons/io";
+import { IoEye } from "react-icons/io5";
+import logo from "../assets/Background.png";
+
+const Login = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [toggleButton, setToggleButton] = useState("login");
+  return (
+    <div className="h-screen flex flex-col items-center justify-center bg-[#F7FAF8] ">
+      <div className="flex gap-3 items-center">
+        <img src={logo} alt="" />
+        <h1 className="text-xl font-semibold">LeafLegder</h1>
+      </div>
+
+      <div className="p-8 border border-neutral-400 my-6 rounded-xl bg-white">
+        <div className="flex bg-neutral-300 gap-3 items-center border-neutral-300 px-1 py-1 rounded-lg text-neutral-700">
+          <Button
+            className={`${toggleButton == "login" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
+            onClick={() => setToggleButton("login")}
+          >
+            Log in
+          </Button>
+          <Button
+            className={` ${toggleButton == "signup" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
+            onClick={() => setToggleButton("signup")}
+          >
+            Create account
+          </Button>
+        </div>
+        {toggleButton == "login" ? (
+          <div>
+            <div className="mt-6 mb-5">
+              <h1 className="text-2xl">Welcome back</h1>
+              <span className="text-neutral-600">
+                Sign in to manage your monthly budget and saving pots.
+              </span>
+            </div>
+            <form action="">
+              <div className="my-3 flex flex-col gap-1 ">
+                <label htmlFor="" className="">
+                  Email Address
+                </label>
+                <input
+                  type="text"
+                  placeholder="alex@example.com"
+                  className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
+                />
+              </div>
+              <div className="my-3 flex flex-col gap-1">
+                <label htmlFor="">Password</label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="*********"
+                    className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl"
+                  />
+
+                  <Button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                  >
+                    {showPassword ? <IoMdEyeOff /> : <IoEye />}
+                  </Button>
+                </div>
+              </div>
+              <Button text="Log in" variant="secondary" className="w-full" />
+            </form>
+          </div>
+        ) : (
+          <div>
+            <div className="mt-6 mb-5">
+              <h1 className="text-2xl">Create an account</h1>
+              <span className="text-neutral-600">
+                Sign up to manage your monthly budget and saving pots.
+              </span>
+            </div>
+            <form action="">
+              <div className="my-3 flex flex-col gap-1 ">
+                <label htmlFor="" className="">
+                  Email Address
+                </label>
+                <input
+                  type="text"
+                  placeholder="alex@example.com"
+                  className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
+                />
+              </div>
+              <div className="my-3 flex flex-col gap-1">
+                <label htmlFor="">Password</label>
+                <div className="relative mb-2">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="*********"
+                    className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
+                  />
+
+                  <Button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                  >
+                    {showPassword ? <IoMdEyeOff /> : <IoEye />}
+                  </Button>
+                </div>
+
+                <label htmlFor="">Confirm Password</label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="*********"
+                    className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
+                  />
+
+                  <Button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                  >
+                    {showPassword ? <IoMdEyeOff /> : <IoEye />}
+                  </Button>
+                </div>
+              </div>
+              <Button text="Sign up" variant="secondary" className="w-full" />
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Login;

@@ -1,13 +1,9 @@
-import Hero from "./components/Hero";
-import NavBar from "./components/NavBar";
-import Routine from "./components/Routine";
+import AppRoutes from "./routes/AppRoutes";
 
 const App = () => {
   return (
     <div>
-      <NavBar />
-      <Hero />
-      <Routine/>
+      <AppRoutes />
     </div>
   );
 };

@@ -3,7 +3,7 @@ import { CiCircleCheck } from "react-icons/ci";
 
 const Hero = () => {
   return (
-    <section className="bg-[#F7FAF8]   ">
+    <section className="bg-[#F7FAF8]">
       <div className="grid grid-cols-2 px-10 gap-8 pb-20">
         {/* left side */}
         <aside className="mt-25">
