@@ -19,7 +19,9 @@ const NavBar = () => {
           <Button variant="primary" text="Log in" />
         </Link>
 
-        <Button variant="secondary" text="open dashboard" />
+        <Link to={"/dashboard"}>
+          <Button variant="secondary" text="open dashboard" />
+        </Link>
       </div>
     </nav>
   );

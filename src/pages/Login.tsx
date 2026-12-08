@@ -3,16 +3,19 @@ import Button from "../components/Button";
 import { IoMdEyeOff } from "react-icons/io";
 import { IoEye } from "react-icons/io5";
 import logo from "../assets/Background.png";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [toggleButton, setToggleButton] = useState("login");
   return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F7FAF8] ">
-      <div className="flex gap-3 items-center">
-        <img src={logo} alt="" />
-        <h1 className="text-xl font-semibold">LeafLegder</h1>
-      </div>
+      <Link to={"/"}>
+        <div className="flex gap-3 items-center">
+          <img src={logo} alt="" />
+          <h1 className="text-xl font-semibold">LeafLegder</h1>
+        </div>
+      </Link>
 
       <div className="p-8 border border-neutral-400 my-6 rounded-xl bg-white">
         <div className="flex bg-neutral-300 gap-3 items-center border-neutral-300 px-1 py-1 rounded-lg text-neutral-700">
