@@ -7,6 +7,8 @@ import { Link } from "react-router-dom";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [toggleButton, setToggleButton] = useState("login");
   return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F7FAF8] ">
@@ -97,17 +99,17 @@ const Login = () => {
                 <div className="relative mb-2">
                   <input
                     id="password"
-                    type={showPassword ? "text" : "password"}
+                    type={showSignupPassword ? "text" : "password"}
                     placeholder="*********"
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
 
                   <Button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => setShowSignupPassword(!showSignupPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
                   >
-                    {showPassword ? <IoMdEyeOff /> : <IoEye />}
+                    {showSignupPassword ? <IoMdEyeOff /> : <IoEye />}
                   </Button>
                 </div>
 
@@ -115,17 +117,17 @@ const Login = () => {
                 <div className="relative">
                   <input
                     id="password"
-                    type={showPassword ? "text" : "password"}
+                    type={showConfirmPassword ? "text" : "password"}
                     placeholder="*********"
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
 
                   <Button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
                   >
-                    {showPassword ? <IoMdEyeOff /> : <IoEye />}
+                    {showConfirmPassword ? <IoMdEyeOff /> : <IoEye />}
                   </Button>
                 </div>
               </div>

@@ -22,10 +22,10 @@ const Layout = () => {
   const currentTitle =
     pageTitle[location.pathname as PagePath] || "Monthly budget";
   return (
-    <div className="flex flex-row  h-screen ">
+    <div className="flex flex-row  h-screen">
       <Sidebar sideBarOpen={sideBarOpen} setSideBarOpen={setSideBarOpen} />
       <main className="flex-1 overflow-y-auto  ">
-        <header className=" py-3 border-b ">
+        <header className=" py-3 border-b bg-white ">
           <div className=" flex justify-between items-center px-10">
             <button
               className="p-2 text-xl font-bold lg:hidden"

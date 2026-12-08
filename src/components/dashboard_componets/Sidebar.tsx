@@ -16,7 +16,7 @@ const Sidebar = ({ sideBarOpen, setSideBarOpen }: sideBarProps) => {
   ];
   return (
     <div
-      className={`fixed w-60 h-screen z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static z-20 border-r`}
+      className={`fixed w-60 h-screen bg-white z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static z-20 border-r`}
     >
       <div className="flex flex-col h-full px-4 py-3">
         <Link to="/">
