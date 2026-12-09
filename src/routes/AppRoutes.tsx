@@ -4,7 +4,7 @@ import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import Hero from "../components/Hero";
 import Routine from "../components/Routine";
-import Layout from "../components/dashboard_componets/Layout";
+import Layout from "../components/dashboard_components/Layout";
 import Dashboard from "../pages/dashboard_pages/Dashboard";
 import Transactions from "../pages/dashboard_pages/Transactions";
 import BudgetPlanner from "../pages/dashboard_pages/BudgetPlanner";

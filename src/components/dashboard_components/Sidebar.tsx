@@ -1,12 +1,14 @@
+﻿import type { Dispatch, SetStateAction } from "react";
 import Button from "../Button";
 import logo from "../../assets/Background.png";
 import { Link, NavLink } from "react-router-dom";
 
-type sideBarProps = {
-  sideBarOpen: any;
-  setSideBarOpen: any;
+type SidebarProps = {
+  sideBarOpen: boolean;
+  setSideBarOpen: Dispatch<SetStateAction<boolean>>;
+  onAddTransaction: () => void;
 };
-const Sidebar = ({ sideBarOpen, setSideBarOpen }: sideBarProps) => {
+const Sidebar = ({ sideBarOpen, setSideBarOpen, onAddTransaction }: SidebarProps) => {
   const navItems = [
     { to: "/dashboard", label: "Dashboard" },
     { to: "/dashboard/transactions", label: "Transactions" },
@@ -15,26 +17,30 @@ const Sidebar = ({ sideBarOpen, setSideBarOpen }: sideBarProps) => {
     { to: "/dashboard/bills", label: "Recurring bills" },
   ];
   return (
-    <div
-      className={`fixed w-60 h-screen bg-white z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static z-20 border-r`}
+    <aside
+      id="dashboard-sidebar"
+      className={`fixed w-60 h-screen bg-white z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static border-r`}
+      aria-label="Dashboard navigation"
     >
       <div className="flex flex-col h-full px-4 py-3">
-        <Link to="/">
+        <Link to="/" onClick={() => setSideBarOpen(false)}>
           <div className="flex gap-3 items-center mt-1">
-            <img src={logo} alt="" />
-            <h1 className="text-xl font-semibold">LeafLegder</h1>
+            <img src={logo} alt="LeafLedger logo" />
+            <h1 className="text-xl font-semibold">LeafLedger</h1>
           </div>
         </Link>
         <Button
           className="text-4xl lg:hidden mb-2 mt-1"
           onClick={() => setSideBarOpen(false)}
+          aria-label="Close sidebar"
         >
-          X
+          A-
         </Button>
         <Button
           text="+ Add transaction"
           variant="secondary"
           className="mt-5 mb-4"
+          onClick={onAddTransaction}
         />
         <div className="mt-2 space-y-1 ">
           {navItems.map(({ to, label }) => (
@@ -46,24 +52,24 @@ const Sidebar = ({ sideBarOpen, setSideBarOpen }: sideBarProps) => {
               className={({ isActive }) =>
                 `flex gap-4 p-3 rounded-lg cursor-pointer  ${
                   isActive
-                    ? "bg-green-100 text-gren-600 font-semibold"
+                    ? "bg-green-100 text-green-700 font-semibold"
                     : "text-gray-600 hover:bg-gray-100"
                 }`
               }
             >
-              <h1 className="text-sm">{label}</h1>
+              <span className="text-sm">{label}</span>
             </NavLink>
           ))}
         </div>
         <div className="mt-auto flex items-center gap-3 py-3 border-t border-neutral-400">
-          <h1 className="bg-stone-300 p-3 rounded-full">NU</h1>
+          <div className="bg-stone-300 p-3 rounded-full">NU</div>
           <div>
             <h2 className="font-semibold">New User</h2>
             <span>Personal budget</span>
           </div>
         </div>
       </div>
-    </div>
+    </aside>
   );
 };
 

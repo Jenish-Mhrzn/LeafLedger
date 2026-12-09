@@ -1,18 +1,35 @@
 import { Link } from "react-router-dom";
 import Button from "./Button";
 import logo from "../assets/Background.png";
+
 const NavBar = () => {
   return (
     <nav className="flex  flex-row items-center justify-between sm:px-10 lg:px-15 py-4 border-b border-neutral-400 bg-white">
-      <div className="flex flex-row items-center gap-2">
-        <img src={logo} alt="" />
+      <Link to="/" className="flex flex-row items-center gap-2">
+        <img src={logo} alt="LeafLedger logo" />
         <h1 className="font-semibold">LeafLedger</h1>
-      </div>
+      </Link>
       <ul className="flex flex-row gap-8 text-neutral-700 ">
-        <li className="cursor-pointer">Features</li>
-        <li className="cursor-pointer">Transictions</li>
-        <li className="cursor-pointer">BudgetPlanner</li>
-        <li className="cursor-pointer">Cashflow & Savings</li>
+        <li>
+          <a href="#features" className="cursor-pointer hover:text-green-800">
+            Features
+          </a>
+        </li>
+        <li>
+          <Link to="/dashboard/transactions" className="cursor-pointer hover:text-green-800">
+            Transactions
+          </Link>
+        </li>
+        <li>
+          <Link to="/dashboard/budgetplanner" className="cursor-pointer hover:text-green-800">
+            Budget Planner
+          </Link>
+        </li>
+        <li>
+          <Link to="/dashboard/cashflow" className="cursor-pointer hover:text-green-800">
+            Cashflow & Savings
+          </Link>
+        </li>
       </ul>
       <div className="flex flex-row gap-6">
         <Link to={"/login"}>
@@ -20,7 +37,7 @@ const NavBar = () => {
         </Link>
 
         <Link to={"/dashboard"}>
-          <Button variant="secondary" text="open dashboard" />
+          <Button variant="secondary" text="Open dashboard" />
         </Link>
       </div>
     </nav>

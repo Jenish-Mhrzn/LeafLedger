@@ -9,32 +9,36 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [toggleButton, setToggleButton] = useState("login");
+  const [toggleButton, setToggleButton] = useState<"login" | "signup">("login");
   return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F7FAF8] ">
       <Link to={"/"}>
         <div className="flex gap-3 items-center">
-          <img src={logo} alt="" />
-          <h1 className="text-xl font-semibold">LeafLegder</h1>
+          <img src={logo} alt="LeafLedger logo" />
+          <h1 className="text-xl font-semibold">LeafLedger</h1>
         </div>
       </Link>
 
       <div className="p-8 border border-neutral-400 my-6 rounded-xl bg-white">
         <div className="flex bg-neutral-300 gap-3 items-center border-neutral-300 px-1 py-1 rounded-lg text-neutral-700">
           <Button
-            className={`${toggleButton == "login" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
+            type="button"
+            className={`${toggleButton === "login" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
             onClick={() => setToggleButton("login")}
+            aria-pressed={toggleButton === "login"}
           >
             Log in
           </Button>
           <Button
-            className={` ${toggleButton == "signup" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
+            type="button"
+            className={` ${toggleButton === "signup" ? "bg-white" : "bg-neutral-300"} py-2 w-[50%] rounded-lg cursor-pointer border-none`}
             onClick={() => setToggleButton("signup")}
+            aria-pressed={toggleButton === "signup"}
           >
             Create account
           </Button>
         </div>
-        {toggleButton == "login" ? (
+        {toggleButton === "login" ? (
           <div>
             <div className="mt-6 mb-5">
               <h1 className="text-2xl">Welcome back</h1>
@@ -42,23 +46,26 @@ const Login = () => {
                 Sign in to manage your monthly budget and saving pots.
               </span>
             </div>
-            <form action="">
+            <form onSubmit={(e) => e.preventDefault()}>
               <div className="my-3 flex flex-col gap-1 ">
-                <label htmlFor="" className="">
+                <label htmlFor="login-email" className="">
                   Email Address
                 </label>
                 <input
-                  type="text"
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
                   placeholder="alex@example.com"
                   className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
                 />
               </div>
               <div className="my-3 flex flex-col gap-1">
-                <label htmlFor="">Password</label>
+                <label htmlFor="login-password">Password</label>
                 <div className="relative">
                   <input
-                    id="password"
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     placeholder="*********"
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl"
                   />
@@ -67,12 +74,20 @@ const Login = () => {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? <IoMdEyeOff /> : <IoEye />}
                   </Button>
                 </div>
               </div>
-              <Button text="Log in" variant="secondary" className="w-full" />
+              <Button
+                type="submit"
+                text="Log in"
+                variant="secondary"
+                className="w-full"
+              />
             </form>
           </div>
         ) : (
@@ -83,23 +98,26 @@ const Login = () => {
                 Sign up to manage your monthly budget and saving pots.
               </span>
             </div>
-            <form action="">
+            <form onSubmit={(e) => e.preventDefault()}>
               <div className="my-3 flex flex-col gap-1 ">
-                <label htmlFor="" className="">
+                <label htmlFor="signup-email" className="">
                   Email Address
                 </label>
                 <input
-                  type="text"
+                  id="signup-email"
+                  type="email"
+                  autoComplete="email"
                   placeholder="alex@example.com"
                   className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
                 />
               </div>
               <div className="my-3 flex flex-col gap-1">
-                <label htmlFor="">Password</label>
+                <label htmlFor="signup-password">Password</label>
                 <div className="relative mb-2">
                   <input
-                    id="password"
+                    id="signup-password"
                     type={showSignupPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     placeholder="*********"
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
@@ -108,16 +126,22 @@ const Login = () => {
                     type="button"
                     onClick={() => setShowSignupPassword(!showSignupPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                    aria-label={
+                      showSignupPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showSignupPassword ? <IoMdEyeOff /> : <IoEye />}
                   </Button>
                 </div>
 
-                <label htmlFor="">Confirm Password</label>
+                <label htmlFor="signup-confirm-password">
+                  Confirm Password
+                </label>
                 <div className="relative">
                   <input
-                    id="password"
+                    id="signup-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
                     placeholder="*********"
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
@@ -126,12 +150,22 @@ const Login = () => {
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer border-none"
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirm password"
+                        : "Show confirm password"
+                    }
                   >
                     {showConfirmPassword ? <IoMdEyeOff /> : <IoEye />}
                   </Button>
                 </div>
               </div>
-              <Button text="Sign up" variant="secondary" className="w-full" />
+              <Button
+                type="submit"
+                text="Sign up"
+                variant="secondary"
+                className="w-full"
+              />
             </form>
           </div>
         )}

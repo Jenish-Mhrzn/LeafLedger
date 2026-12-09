@@ -1,7 +1,9 @@
+import { FaArrowTrendUp, FaChartPie, FaWallet } from "react-icons/fa6";
 import GridBoxes from "./GridBoxes";
+
 const Routine = () => {
   return (
-    <section className=" bg-[#EBEFED]">
+    <section id="features" className=" bg-[#EBEFED]">
       <div className="pb-10 px-10">
         <div className="py-10">
           <h1 className="text-xl font-semibold">
@@ -13,37 +15,34 @@ const Routine = () => {
           </p>
         </div>
 
-        {/* grid box for the routinessss */}
+        {/* grid box for the routines */}
         <div className="grid grid-cols-3 gap-6 ">
           <div>
             <GridBoxes
-              img="logo"
+              icon={<FaWallet />}
               title="Expense & income tracker"
-              desc=" Log expenses or paycheck in second and search or filter your full
-              monthly legder by type."
+              desc="Log expenses or paychecks in seconds and search or filter your full monthly ledger by type."
               text="Open tracker"
-              className="flex gap-2 items-center "
+              to="/dashboard/transactions"
             />
           </div>
 
           <div>
             <GridBoxes
-              img="logo"
+              icon={<FaChartPie />}
               title="Budget category planner"
-              desc=" Allocate your monthly income across spending envelopes and adjust
-              limits as your month evolves."
+              desc="Allocate your monthly income across spending envelopes and adjust limits as your month evolves."
               text="Plan categories"
-              className="flex gap-2 items-center "
+              to="/dashboard/budgetplanner"
             />
           </div>
           <div>
             <GridBoxes
-              img="logo"
+              icon={<FaArrowTrendUp />}
               title="Savings & cashflow"
-              desc=" Compare siz months of income versus spending and watch your
-              emergency and travel goals grow."
-              text="View cashflow "
-              className="flex gap-2 items-center "
+              desc="Compare six months of income versus spending and watch your emergency and travel goals grow."
+              text="View cashflow"
+              to="/dashboard/cashflow"
             />
           </div>
         </div>
