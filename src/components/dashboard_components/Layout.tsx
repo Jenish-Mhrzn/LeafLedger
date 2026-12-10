@@ -3,6 +3,8 @@ import { FaBars } from "react-icons/fa6";
 import Sidebar from "./Sidebar";
 import AddTransactionModal, { type Transaction } from "./AddTransactionModal";
 import { Outlet, useLocation } from "react-router-dom";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
+import { MdOutlineFileDownload } from "react-icons/md";
 
 type PagePath =
   | "/dashboard"
@@ -10,29 +12,6 @@ type PagePath =
   | "/dashboard/budgetplanner"
   | "/dashboard/cashflow"
   | "/dashboard/bills";
-
-const pageMeta: Record<PagePath, { title: string; subtitle: string }> = {
-  "/dashboard": {
-    title: "Monthly budget",
-    subtitle: "Track your income, spending, and savings in one calm workspace.",
-  },
-  "/dashboard/transactions": {
-    title: "Expenses & income tracker",
-    subtitle: "Review every transaction and keep your monthly ledger up to date.",
-  },
-  "/dashboard/budgetplanner": {
-    title: "Budget category planner",
-    subtitle: "Set limits for each category and see how your plan fits the month.",
-  },
-  "/dashboard/cashflow": {
-    title: "Savings & cashflow overview",
-    subtitle: "Follow your cashflow trends and grow your saving pots over time.",
-  },
-  "/dashboard/bills": {
-    title: "Recurring bills",
-    subtitle: "Keep track of upcoming bills so nothing important slips through.",
-  },
-};
 
 export type DashboardOutletContext = {
   openAddTransaction: () => void;
@@ -43,7 +22,51 @@ const Layout = () => {
   const [sideBarOpen, setSideBarOpen] = useState(false);
   const [showAddTransaction, setShowAddTransaction] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [selectedMonth, setSelectedMonth] = useState(new Date());
   const location = useLocation();
+
+  // calender handler
+  const handleMonthChange = (direction: number) => {
+    setSelectedMonth((prev) => {
+      const newDate = new Date(prev);
+      newDate.setMonth(newDate.getMonth() + direction);
+      return newDate;
+    });
+  };
+
+  const monthLabel = selectedMonth.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+
+  const label = selectedMonth.toLocaleDateString("en-US", {
+    month: "long",
+  });
+
+  //page title and subtitles
+  const pageMeta: Record<PagePath, { title: string; subtitle: string }> = {
+    "/dashboard": {
+      title: "Monthly budget",
+      subtitle:
+        "Track your income, spending, and savings in one calm workspace.",
+    },
+    "/dashboard/transactions": {
+      title: "Expenses & income tracker",
+      subtitle: `0 entries recorded for ${label}`,
+    },
+    "/dashboard/budgetplanner": {
+      title: "Budget category planner",
+      subtitle: "0 spending envelopes created",
+    },
+    "/dashboard/cashflow": {
+      title: "Savings & cashflow overview",
+      subtitle: "No saving post or cashflow history yet",
+    },
+    "/dashboard/bills": {
+      title: "Recurring bills",
+      subtitle: `0 scheduled bills for ${label}.`,
+    },
+  };
 
   const currentMeta =
     pageMeta[location.pathname as PagePath] ?? pageMeta["/dashboard"];
@@ -55,10 +78,34 @@ const Layout = () => {
 
   const handleSaveTransaction = (transaction: Omit<Transaction, "id">) => {
     setTransactions((prev) => [
-      { ...transaction, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` },
+      {
+        ...transaction,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      },
       ...prev,
     ]);
     setShowAddTransaction(false);
+  };
+
+  //handle the export csv
+  const handleExportCSV = () => {
+    const header = ["Type", "Amount", "Catgory", "Date", "Note"];
+
+    const rows = transactions.map((t) => [
+      t.type,
+      t.amount,
+      t.category,
+      t.date,
+      t.note,
+    ]);
+    const csv = [header, ...rows].map((row) => row.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "transactions.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -86,17 +133,45 @@ const Layout = () => {
               <p className="text-neutral-600">{currentMeta.subtitle}</p>
             </div>
             <div className="flex gap-3">
-              <button type="button" className="text-neutral-700" title="Coming soon">
-                Calendar
-              </button>
-              <button type="button" className="text-neutral-700" title="Coming soon">
+              <div className="flex items-center gap-3 border border-neutral-300 bg-stone-200 px-2 py-1 rounded-xl ">
+                <button
+                  type="button"
+                  onClick={() => handleMonthChange(-1)}
+                  className="p-1 cursor-pointer"
+                  aria-label="Previous month"
+                >
+                  <FaChevronLeft />
+                </button>
+
+                <span className="text-center">{monthLabel}</span>
+
+                <button
+                  type="button"
+                  onClick={() => handleMonthChange(1)}
+                  className="p-1 cursor-pointer"
+                  aria-label="Next month"
+                >
+                  <FaChevronRight />
+                </button>
+              </div>
+              <button
+                type="button"
+                className="flex  items-center text-neutral-700 gap-2 border-neutral-300 bg-stone-200 px-3 py-1 rounded-xl"
+                onClick={handleExportCSV}
+              >
+                <MdOutlineFileDownload />
                 Export CSV
               </button>
             </div>
           </div>
         </header>
         <Outlet
-          context={{ openAddTransaction, transactions } satisfies DashboardOutletContext}
+          context={
+            {
+              openAddTransaction,
+              transactions,
+            } satisfies DashboardOutletContext
+          }
         />
       </main>
       <AddTransactionModal
