@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useState, type ReactElement } from "react";
 import Button from "../Button";
 
 export type Transaction = {
@@ -24,10 +24,12 @@ const initialForm = {
   note: "",
 };
 
-
-const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps) => {
+const AddTransactionModal = ({
+  open,
+  onClose,
+  onSave,
+}: AddTransactionModalProps) => {
   const [form, setForm] = useState(initialForm);
-
 
   if (!open) return null;
 
@@ -36,9 +38,12 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
     onClose();
   };
 
-  // const handleChange = () => {
-    
-  // }
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
 
   return (
     <div
@@ -88,9 +93,7 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
             <select
               className="border border-neutral-400 rounded-xl p-2 outline-none bg-white"
               value={form.type}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, type: e.target.value as "income" | "expense" }))
-              }
+              onChange={handleChange}
             >
               <option value="expense">Expense</option>
               <option value="income">Income</option>
@@ -105,7 +108,7 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
               placeholder="0.00"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.amount}
-              onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
+              onChange={handleChange}
               required
             />
           </label>
@@ -116,7 +119,7 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
               placeholder="e.g. Groceries"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.category}
-              onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+              onChange={handleChange}
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
@@ -125,7 +128,7 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
               type="date"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.date}
-              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+              onChange={handleChange}
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700 md:col-span-2">
@@ -135,12 +138,17 @@ const AddTransactionModal = ({ open, onClose, onSave }: AddTransactionModalProps
               placeholder="Optional note"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.note}
-              onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+              onChange={handleChange}
             />
           </label>
           <div className="md:col-span-2 flex gap-3">
             <Button type="submit" text="Save transaction" variant="secondary" />
-            <Button type="button" text="Cancel" variant="primary" onClick={closeAndReset} />
+            <Button
+              type="button"
+              text="Cancel"
+              variant="primary"
+              onClick={closeAndReset}
+            />
           </div>
         </form>
       </div>

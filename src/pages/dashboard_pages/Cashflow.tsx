@@ -6,6 +6,20 @@ import Button from "../../components/Button";
 const Cashflow = () => {
   const [showForm, setShowForm] = useState(false);
 
+  const initialValue = { name: "", amount: "" };
+  const [form, setForm] = useState(initialValue);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setShowForm(false);
+    setForm(initialValue);
+  };
+
   return (
     <div className="p-10 ">
       {showForm && (
@@ -17,16 +31,16 @@ const Cashflow = () => {
           </p>
           <form
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setShowForm(false);
-            }}
+            onSubmit={handleSubmit}
           >
             <label className="flex flex-col gap-1 text-sm text-neutral-700">
               Pot name
               <input
                 type="text"
                 placeholder="e.g. Emergency fund"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
                 className="border border-neutral-400 rounded-xl p-2 outline-none"
               />
             </label>
@@ -37,6 +51,9 @@ const Cashflow = () => {
                 min="0"
                 step="0.01"
                 placeholder="0.00"
+                name="amount"
+                value={form.amount}
+                onChange={handleChange}
                 className="border border-neutral-400 rounded-xl p-2 outline-none"
               />
             </label>
