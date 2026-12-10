@@ -1,15 +1,65 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import Button from "../components/Button";
 import { IoMdEyeOff } from "react-icons/io";
 import { IoEye } from "react-icons/io5";
 import logo from "../assets/Background.png";
 import { Link } from "react-router-dom";
+import { registerUser, loginUser } from "../services/authService";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [toggleButton, setToggleButton] = useState<"login" | "signup">("login");
+  const loginInitialValue = { email: "", password: "" };
+  const signUpInitialValue = { email: "", password: "", confirmPassword: "" };
+  const [formLogin, setFormLogin] = useState(loginInitialValue);
+  const [formSignUp, setFormSignUp] = useState(signUpInitialValue);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormLogin((f) => ({ ...f, [name]: value }));
+  };
+
+  const handleSignupChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormSignUp((f) => ({ ...f, [name]: value }));
+  };
+
+  //signup handler
+  const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (formSignUp.password != formSignUp.confirmPassword) {
+      alert("Password doesnot match");
+      return;
+    }
+
+    try {
+      const user = await registerUser(formSignUp.email, formSignUp.password);
+      console.log("Register user:", user);
+      alert("Signup successfully");
+      setFormSignUp(signUpInitialValue);
+      setToggleButton("login");
+    } catch (err) {
+      console.error(err);
+      alert("Registration failed. Please try again.");
+    }
+  };
+
+  //login handler
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const user = await loginUser(formLogin.email, formLogin.password);
+      console.log("Login successfull:", user);
+      alert("Loign successfull");
+      setFormLogin(loginInitialValue);
+    } catch (err) {
+      console.error(err);
+      alert("Invalid email or password");
+    }
+  };
+
   return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F7FAF8] ">
       <Link to={"/"}>
@@ -46,7 +96,7 @@ const Login = () => {
                 Sign in to manage your monthly budget and saving pots.
               </span>
             </div>
-            <form onSubmit={(e) => e.preventDefault()}>
+            <form onSubmit={handleLogin}>
               <div className="my-3 flex flex-col gap-1 ">
                 <label htmlFor="login-email" className="">
                   Email Address
@@ -55,6 +105,9 @@ const Login = () => {
                   id="login-email"
                   type="email"
                   autoComplete="email"
+                  name="email"
+                  value={formLogin.email}
+                  onChange={handleChange}
                   placeholder="alex@example.com"
                   className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
                 />
@@ -67,6 +120,9 @@ const Login = () => {
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="*********"
+                    name="password"
+                    value={formLogin.password}
+                    onChange={handleChange}
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl"
                   />
 
@@ -98,7 +154,7 @@ const Login = () => {
                 Sign up to manage your monthly budget and saving pots.
               </span>
             </div>
-            <form onSubmit={(e) => e.preventDefault()}>
+            <form onSubmit={handleSignUp}>
               <div className="my-3 flex flex-col gap-1 ">
                 <label htmlFor="signup-email" className="">
                   Email Address
@@ -108,6 +164,9 @@ const Login = () => {
                   type="email"
                   autoComplete="email"
                   placeholder="alex@example.com"
+                  name="email"
+                  value={formSignUp.email}
+                  onChange={handleSignupChange}
                   className="w-full border border-neutral-400 outline-none p-2 rounded-xl"
                 />
               </div>
@@ -119,6 +178,9 @@ const Login = () => {
                     type={showSignupPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="*********"
+                    name="password"
+                    value={formSignUp.password}
+                    onChange={handleSignupChange}
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
 
@@ -143,6 +205,9 @@ const Login = () => {
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="*********"
+                    name="confirmPassword"
+                    value={formSignUp.confirmPassword}
+                    onChange={handleSignupChange}
                     className="w-full border border-neutral-400 outline-none p-2 pr-10 rounded-xl "
                   />
 

@@ -8,7 +8,11 @@ type SidebarProps = {
   setSideBarOpen: Dispatch<SetStateAction<boolean>>;
   onAddTransaction: () => void;
 };
-const Sidebar = ({ sideBarOpen, setSideBarOpen, onAddTransaction }: SidebarProps) => {
+const Sidebar = ({
+  sideBarOpen,
+  setSideBarOpen,
+  onAddTransaction,
+}: SidebarProps) => {
   const navItems = [
     { to: "/dashboard", label: "Dashboard" },
     { to: "/dashboard/transactions", label: "Transactions" },
