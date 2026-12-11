@@ -13,6 +13,7 @@ const Transactions = () => {
   const { openAddTransaction } = useOutletContext<DashboardOutletContext>();
   const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
 
   //get transactions
   const fetchTransactions = async () => {
@@ -32,6 +33,7 @@ const Transactions = () => {
       })) as Transaction[];
 
       setTransactions(transactionData);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching transactions:", error);
     }
@@ -40,51 +42,126 @@ const Transactions = () => {
     fetchTransactions();
   }, []);
 
+  const totalIncome = transactions
+    .filter((trans) => trans.type == "income")
+    .reduce((total, trans) => total + trans.amount, 0);
+
+  const totalDeposite = transactions.filter(
+    (trans) => trans.type == "income",
+  ).length;
+
+  const totalExpense = transactions
+    .filter((trans) => trans.type == "expense")
+    .reduce((total, trans) => total + trans.amount, 0);
+
+  const totalTransc = transactions.filter(
+    (trans) => trans.type == "expense",
+  ).length;
+
+  const netCashFlow = totalIncome - totalExpense;
+
+  const netCashFlowDesc =
+    totalIncome - totalExpense < totalIncome
+      ? "Postivite balance"
+      : "Negative balance";
+
+  const totalNetCashFlow =
+    totalIncome - totalExpense < totalIncome ? "+$" : "-$";
+
   return (
     <div className="p-10  ">
       <div className="grid grid-cols-3 gap-3 mb-6">
         <GridCard
           title="Total income received"
-          money="$0.00"
-          desc="No income logged yet"
+          money={`+$${totalIncome.toFixed(2)}`}
+          desc={`${totalDeposite} deposits`}
+          className="text-green-600 text-xl"
         />
         <GridCard
           title="Total expenses"
-          money="$0.00"
-          desc="No expenses logged yet"
+          money={`-$${totalExpense.toFixed(2)}`}
+          desc={`${totalTransc} transactions`}
         />
         <GridCard
           title="Net cashflow"
-          money="$0.00"
-          desc="Waiting for your first entry"
+          money={`${totalNetCashFlow}${netCashFlow.toFixed(2)}`}
+          desc={`${netCashFlowDesc}`}
         />
       </div>
-
-      {transactions.length > 0 ? (
-        <div>
-          {transactions.map((transc, index) => (
-            <div key={index}>
-              <h1>{transc.type}</h1>
-              <h1>{transc.amount}</h1>
-              <h1>{transc.date}</h1>
-              <h1>{transc.category}</h1>
-            </div>
-          ))}
-        </div>
+      {loading ? (
+        <p>Loading.....</p>
       ) : (
-        <div className="w-full ">
-          <EmptyCard
-            icon={<FaArrowRightArrowLeft />}
-            title="No transactions yet"
-            text="Every paycheck or purchase you add will appear here with search, sorting, and category filters."
-            buttons={[
-              {
-                text: "Add first transaction",
-                variant: "secondary",
-                onClick: openAddTransaction,
-              },
-            ]}
-          />
+        <div>
+          {transactions.length > 0 ? (
+            <div className="bg-white border border-neutral-300 rounded-2xl overflow-hidden">
+              <table className="w-full text-left">
+                <thead className="bg-stone-100 border-b border-neutral-300">
+                  <tr>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Date
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Merchant
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Category
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Type
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((transc, index) => (
+                    <tr
+                      key={transc.id || index}
+                      className="border-b border-neutral-200 last:border-b-0"
+                    >
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.date}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.note || "-"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.category}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.type}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        Completed
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.type === "expense" ? "-" : "+"}${transc.amount}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="w-full ">
+              <EmptyCard
+                icon={<FaArrowRightArrowLeft />}
+                title="No transactions yet"
+                text="Every paycheck or purchase you add will appear here with search, sorting, and category filters."
+                buttons={[
+                  {
+                    text: "Add first transaction",
+                    variant: "secondary",
+                    onClick: openAddTransaction,
+                  },
+                ]}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type ReactElement } from "react";
+﻿import { useState } from "react";
 import Button from "../Button";
 import { collection, addDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
@@ -76,8 +76,6 @@ const AddTransactionModal = ({
       console.error("Error adding transaction:", error);
     }
   };
-
- 
 
   return (
     <div
