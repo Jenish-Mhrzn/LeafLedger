@@ -1,5 +1,8 @@
-﻿import { useState, type ReactElement } from "react";
+﻿import { useEffect, useState, type ReactElement } from "react";
 import Button from "../Button";
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { useAuth } from "../../context/AuthContext";
 
 export type Transaction = {
   id: string;
@@ -29,7 +32,9 @@ const AddTransactionModal = ({
   onClose,
   onSave,
 }: AddTransactionModalProps) => {
+  const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
+  
 
   if (!open) return null;
 
@@ -44,6 +49,35 @@ const AddTransactionModal = ({
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   };
+
+  //handle add transaction
+  const handleAddTranscation = async () => {
+    try {
+      if (!user) return;
+      await addDoc(collection(db, "transactions"), {
+        userId: user.uid,
+        type: form.type,
+        amount: Number(form.amount),
+        category: form.category,
+        date: form.date,
+        note: form.note,
+      });
+
+      console.log("Transaction added successfully");
+      // console.log(
+      //   form.amount,
+      //   form.category,
+      //   form.date,
+      //   form.note,
+      //   form.type,
+      //   user.uid,
+      // );
+    } catch (error) {
+      console.error("Error adding transaction:", error);
+    }
+  };
+
+ 
 
   return (
     <div
@@ -60,9 +94,7 @@ const AddTransactionModal = ({
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h2 className="text-xl font-semibold">Add transaction</h2>
-            <p className="text-neutral-600">
-              Log an income or expense entry. (Saving will be connected later.)
-            </p>
+            <p className="text-neutral-600">Log an income or expense entry.</p>
           </div>
           <button
             type="button"
@@ -91,6 +123,7 @@ const AddTransactionModal = ({
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Type
             <select
+              name="type"
               className="border border-neutral-400 rounded-xl p-2 outline-none bg-white"
               value={form.type}
               onChange={handleChange}
@@ -102,10 +135,8 @@ const AddTransactionModal = ({
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Amount
             <input
+              name="amount"
               type="number"
-              min="0"
-              step="0.01"
-              placeholder="0.00"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.amount}
               onChange={handleChange}
@@ -115,6 +146,7 @@ const AddTransactionModal = ({
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Category
             <input
+              name="category"
               type="text"
               placeholder="e.g. Groceries"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
@@ -125,6 +157,7 @@ const AddTransactionModal = ({
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Date
             <input
+              name="date"
               type="date"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
               value={form.date}
@@ -134,6 +167,7 @@ const AddTransactionModal = ({
           <label className="flex flex-col gap-1 text-sm text-neutral-700 md:col-span-2">
             Note
             <input
+              name="note"
               type="text"
               placeholder="Optional note"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
@@ -142,7 +176,12 @@ const AddTransactionModal = ({
             />
           </label>
           <div className="md:col-span-2 flex gap-3">
-            <Button type="submit" text="Save transaction" variant="secondary" />
+            <Button
+              type="submit"
+              text="Save transaction"
+              variant="secondary"
+              onClick={handleAddTranscation}
+            />
             <Button
               type="button"
               text="Cancel"
