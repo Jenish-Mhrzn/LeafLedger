@@ -11,6 +11,7 @@ export type Transaction = {
   category: string;
   date: string;
   merchant: string;
+  note?: string;
 };
 
 type AddTransactionModalProps = {
@@ -27,6 +28,8 @@ const initialForm = {
   merchant: "",
 };
 
+type FormErrors = Partial<Record<keyof typeof initialForm, string>>;
+
 const AddTransactionModal = ({
   open,
   onClose,
@@ -34,11 +37,13 @@ const AddTransactionModal = ({
 }: AddTransactionModalProps) => {
   const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState<FormErrors>({});
 
   if (!open) return null;
 
   const closeAndReset = () => {
     setForm(initialForm);
+    setErrors({});
     onClose();
   };
 
@@ -47,33 +52,59 @@ const AddTransactionModal = ({
   ) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
+    setErrors((errs) => ({ ...errs, [name]: undefined }));
+  };
+
+  const validate = () => {
+    const nextErrors: FormErrors = {};
+
+    if (!form.amount.trim()) {
+      nextErrors.amount = "Amount is required";
+    } else if (Number(form.amount) <= 0) {
+      nextErrors.amount = "Amount must be greater than 0";
+    }
+    if (!form.category.trim()) nextErrors.category = "Category is required";
+    if (!form.date) nextErrors.date = "Date is required";
+    if (!form.merchant.trim()) nextErrors.merchant = "Merchant is required";
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   //handle add transaction
   const handleAddTranscation = async () => {
+    if (!user) return;
     try {
-      if (!user) return;
       await addDoc(collection(db, "transactions"), {
         userId: user.uid,
         type: form.type,
         amount: Number(form.amount),
-        category: form.category,
+        category: form.category.trim(),
         date: form.date,
-        merchant: form.merchant,
+        merchant: form.merchant.trim(),
       });
-
-      console.log("Transaction added successfully");
-      // console.log(
-      //   form.amount,
-      //   form.category,
-      //   form.date,
-      //   form.note,
-      //   form.type,
-      //   user.uid,
-      // );
     } catch (error) {
       console.error("Error adding transaction:", error);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user) return;
+
+    // block saving if any field is empty
+    if (!validate()) return;
+
+    await handleAddTranscation();
+    onSave({
+      type: form.type,
+      amount: Number(form.amount),
+      category: form.category.trim(),
+      date: form.date,
+      merchant: form.merchant.trim(),
+    });
+    setForm(initialForm);
+    setErrors({});
   };
 
   return (
@@ -105,17 +136,7 @@ const AddTransactionModal = ({
 
         <form
           className="grid grid-cols-1 md:grid-cols-2 gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSave({
-              type: form.type,
-              amount: Number(form.amount) || 0,
-              category: form.category.trim() || "Uncategorized",
-              date: form.date,
-              merchant: form.merchant.trim(),
-            });
-            setForm(initialForm);
-          }}
+          onSubmit={handleSubmit}
         >
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Type
@@ -134,11 +155,15 @@ const AddTransactionModal = ({
             <input
               name="amount"
               type="number"
-              className="border border-neutral-400 rounded-xl p-2 outline-none"
+              className={`border rounded-xl p-2 outline-none ${
+                errors.amount ? "border-red-500" : "border-neutral-400"
+              }`}
               value={form.amount}
               onChange={handleChange}
-              required
             />
+            {errors.amount && (
+              <span className="text-xs text-red-500">{errors.amount}</span>
+            )}
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Category
@@ -146,20 +171,30 @@ const AddTransactionModal = ({
               name="category"
               type="text"
               placeholder="e.g. Groceries"
-              className="border border-neutral-400 rounded-xl p-2 outline-none"
+              className={`border rounded-xl p-2 outline-none ${
+                errors.category ? "border-red-500" : "border-neutral-400"
+              }`}
               value={form.category}
               onChange={handleChange}
             />
+            {errors.category && (
+              <span className="text-xs text-red-500">{errors.category}</span>
+            )}
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Date
             <input
               name="date"
               type="date"
-              className="border border-neutral-400 rounded-xl p-2 outline-none"
+              className={`border rounded-xl p-2 outline-none ${
+                errors.date ? "border-red-500" : "border-neutral-400"
+              }`}
               value={form.date}
               onChange={handleChange}
             />
+            {errors.date && (
+              <span className="text-xs text-red-500">{errors.date}</span>
+            )}
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700 md:col-span-2">
             Merchant
@@ -167,17 +202,21 @@ const AddTransactionModal = ({
               name="merchant"
               type="text"
               placeholder="merchant name"
-              className="border border-neutral-400 rounded-xl p-2 outline-none"
+              className={`border rounded-xl p-2 outline-none ${
+                errors.merchant ? "border-red-500" : "border-neutral-400"
+              }`}
               value={form.merchant}
               onChange={handleChange}
             />
+            {errors.merchant && (
+              <span className="text-xs text-red-500">{errors.merchant}</span>
+            )}
           </label>
           <div className="md:col-span-2 flex gap-3">
             <Button
               type="submit"
               text="Save transaction"
               variant="secondary"
-              onClick={handleAddTranscation}
             />
             <Button
               type="button"

@@ -18,6 +18,7 @@ const Transactions = () => {
   const [loading, setLoading] = useState(true);
   const [type, setType] = useState("All");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"latest" | "oldest">("latest");
 
   //get transactions
   const fetchTransactions = async () => {
@@ -72,6 +73,12 @@ const Transactions = () => {
   const totalNetCashFlow =
     totalIncome - totalExpense < totalIncome ? "+$" : "-$";
 
+  // convert a date string to a timestamp for sorting (invalid/missing dates go last)
+  const toTime = (date: string) => {
+    const time = new Date(date).getTime();
+    return Number.isNaN(time) ? 0 : time;
+  };
+
   return (
     <div className="p-10  ">
       <div className="grid grid-cols-3 gap-3 mb-6">
@@ -114,9 +121,13 @@ const Transactions = () => {
                     name="sort"
                     id=""
                     className=" px-2 py-2 rounded-xl bg-stone-100"
+                    value={sort}
+                    onChange={(e) =>
+                      setSort(e.target.value as "latest" | "oldest")
+                    }
                   >
-                    <option value="">Latest</option>
-                    <option value="">Oldest</option>
+                    <option value="latest">Latest</option>
+                    <option value="oldest">Oldest</option>
                   </select>
                   <Button
                     text="All"
@@ -168,12 +179,17 @@ const Transactions = () => {
                     )
                     .filter(
                       (item) =>
-                        item.category
+                        (item.category ?? "")
                           .toLowerCase()
                           .includes(search.toLowerCase()) ||
-                        item.merchant
+                        (item.merchant ?? "")
                           .toLowerCase()
                           .includes(search.toLowerCase()),
+                    )
+                    .sort((a, b) =>
+                      sort === "latest"
+                        ? toTime(b.date) - toTime(a.date)
+                        : toTime(a.date) - toTime(b.date),
                     )
                     .map((transc, index) => (
                       <tr
