@@ -4,12 +4,24 @@ import { FaArrowRightArrowLeft } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
 import GridCard from "../../components/dashboard_components/GridCard";
 import type { DashboardOutletContext } from "../../components/dashboard_components/Layout";
-import { collection, where, query, getDocs } from "firebase/firestore";
+import {
+  collection,
+  where,
+  query,
+  onSnapshot,
+  deleteDoc,
+  doc,
+} from "firebase/firestore";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../lib/firebase";
 import type { Transaction } from "../../components/dashboard_components/AddTransactionModal";
 import { CiSearch } from "react-icons/ci";
 import Button from "../../components/Button";
+import { MdDelete } from "react-icons/md";
+import {
+  deleteTransaction,
+  getTransactions,
+} from "../../services/transactionService";
 
 const Transactions = () => {
   const { openAddTransaction } = useOutletContext<DashboardOutletContext>();
@@ -21,31 +33,27 @@ const Transactions = () => {
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
 
   //get transactions
-  const fetchTransactions = async () => {
+  useEffect(() => {
     if (!user) return;
 
-    try {
-      const q = query(
-        collection(db, "transactions"),
-        where("userId", "==", user.uid),
-      );
-
-      const querySnapshot = await getDocs(q);
-
-      const transactionData = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Transaction[];
-
-      setTransactions(transactionData);
+    const unsubscribe = getTransactions(user.uid, (data) => {
+      setTransactions(data);
       setLoading(false);
-    } catch (error) {
-      console.error("Error fetching transactions:", error);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  //delete transactions
+  const handleDelete = async (id: string) => {
+    if (!user) return;
+    try {
+      deleteTransaction(id);
+      console.log("Transaction deleted successfully");
+    } catch (err) {
+      console.log("unable to delete", err);
     }
   };
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
 
   const totalIncome = transactions
     .filter((trans) => trans.type == "income")
@@ -164,11 +172,12 @@ const Transactions = () => {
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Type
                     </th>
-                    {/* <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
-                      Status
-                    </th> */}
+
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Amount
+                    </th>
+                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                      Action
                     </th>
                   </tr>
                 </thead>
@@ -200,7 +209,7 @@ const Transactions = () => {
                           {transc.date}
                         </td>
                         <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.merchant || transc.note ||  "-"}
+                          {transc.merchant || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-neutral-700">
                           {transc.category}
@@ -214,6 +223,16 @@ const Transactions = () => {
                         <td className="px-4 py-3 text-sm text-neutral-700">
                           {transc.type === "expense" ? "-" : "+"}$
                           {transc.amount}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          <button
+                            type="button"
+                            title="Delete transaction"
+                            className="p-2 rounded-lg  hover:bg-red-50 cursor-pointer"
+                            onClick={() => handleDelete(transc.id)}
+                          >
+                            <MdDelete />
+                          </button>
                         </td>
                       </tr>
                     ))}

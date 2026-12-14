@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaBars } from "react-icons/fa6";
 import Sidebar from "./Sidebar";
 import AddTransactionModal, { type Transaction } from "./AddTransactionModal";
 import { Outlet, useLocation } from "react-router-dom";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { MdOutlineFileDownload } from "react-icons/md";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { useAuth } from "../../context/AuthContext";
+import { getTransactions } from "../../services/transactionService";
 
 type PagePath =
   | "/dashboard"
@@ -24,6 +28,21 @@ const Layout = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
   const location = useLocation();
+  const { user } = useAuth();
+
+
+  //getting transaction for the total entries count
+  useEffect(() => {
+    if (!user) {
+      setTransactions([]);
+      return;
+    }
+    const unsubscribe = getTransactions(user.uid, (data) => {
+      setTransactions(data);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   // calender handler
   const handleMonthChange = (direction: number) => {
@@ -43,6 +62,18 @@ const Layout = () => {
     month: "long",
   });
 
+  const transactionsForMonth = transactions.filter((transaction) => {
+    if (!transaction.date) return false;
+    const [year, month] = transaction.date.split("-").map(Number);
+    if (!year || !month) return false;
+    return (
+      month - 1 === selectedMonth.getMonth() &&
+      year === selectedMonth.getFullYear()
+    );
+  });
+
+  const transactionCount = transactionsForMonth.length;
+
   //page title and subtitles
   const pageMeta: Record<PagePath, { title: string; subtitle: string }> = {
     "/dashboard": {
@@ -52,7 +83,7 @@ const Layout = () => {
     },
     "/dashboard/transactions": {
       title: "Expenses & income tracker",
-      subtitle: `0 entries recorded for ${label}`,
+      subtitle: `${transactionCount} ${transactionCount === 1 ? "entry" : "entries"} recorded for ${label}`,
     },
     "/dashboard/budgetplanner": {
       title: "Budget category planner",
@@ -76,14 +107,8 @@ const Layout = () => {
     setSideBarOpen(false);
   };
 
-  const handleSaveTransaction = (transaction: Omit<Transaction, "id">) => {
-    setTransactions((prev) => [
-      {
-        ...transaction,
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      },
-      ...prev,
-    ]);
+  const handleSaveTransaction = () => {
+    // Firestore onSnapshot in Layout keeps transactions in sync.
     setShowAddTransaction(false);
   };
 
