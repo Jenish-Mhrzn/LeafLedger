@@ -1,10 +1,19 @@
-﻿import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import { FaChartPie } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
 import Button from "../../components/Button";
+import { useAuth } from "../../context/AuthContext";
+import { addDoc, collection } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { deleteBudget, getBudgets } from "../../services/budgerService";
+import type { Budget } from "../../types/Types";
+import ProgressBar from "../../components/ProgressBar";
 
 const BudgetPlanner = () => {
   const [showForm, setShowForm] = useState(false);
+  const { user } = useAuth();
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const initialValue = { name: "", limit: "" };
   const [form, setForm] = useState(initialValue);
@@ -14,10 +23,43 @@ const BudgetPlanner = () => {
     setForm((f) => ({ ...f, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  //add budgets
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setShowForm(false);
-    setForm(initialValue);
+    if (!user) return;
+    try {
+      await addDoc(collection(db, "budgets"), {
+        userId: user.uid,
+        name: form.name.trim(),
+        limit: Number(form.limit),
+      });
+      setShowForm(false);
+      setForm(initialValue);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  //get budgets
+  useEffect(() => {
+    if (!user) return;
+    const unsubscribe = getBudgets(user.uid, (data) => {
+      setBudgets(data);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  //delete budget
+  const handelDelete = async (id: string) => {
+    if (!user) return;
+    try {
+      deleteBudget(id);
+      console.log("Transaction deleted successfully");
+    } catch (err) {
+      console.log("unable to delete", err);
+    }
   };
 
   return (
@@ -69,19 +111,81 @@ const BudgetPlanner = () => {
           </form>
         </div>
       )}
-      <div className="w-full ">
-        <EmptyCard
-          icon={<FaChartPie />}
-          title="No budget categories yet"
-          text="Create monthly spending envelopes like Groceries, Housing, or Dining to track how much you have left."
-          buttons={[
-            {
-              text: "Create first budget",
-              variant: "secondary",
-              onClick: () => setShowForm(true),
-            },
-          ]}
-        />
+      {budgets.length > 0 ? (
+        <div className="flex justify-end mb-5">
+          <Button
+            text="+ Create budget"
+            variant="secondary"
+            onClick={() => setShowForm(true)}
+          />
+        </div>
+      ) : (
+        null
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {loading ? (
+          <p>Loading budgets...</p>
+        ) : budgets.length > 0 ? (
+          budgets.map((budget) => (
+            <div
+              key={budget.id}
+              className="bg-white border border-neutral-200 rounded-2xl p-5"
+            >
+              {/* Budget name and limit */}
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="font-semibold text-lg text-[#003B1B]">
+                  {budget.name}
+                </h2>
+
+                <span className="text-sm text-neutral-500">0%</span>
+              </div>
+
+              {/* Budget amount */}
+              <p className="text-sm text-neutral-600 mb-3">
+                $0.00 spent of ${budget.limit.toFixed(2)}
+              </p>
+
+              {/* Progress bar */}
+              <ProgressBar
+                value={0}
+                max={budget.limit}
+                label={`${budget.name} budget progress`}
+                className="mb-3"
+              />
+
+              {/* Amount left */}
+              <div className="flex justify-between items-center">
+                <p className="text-sm text-neutral-600">
+                  <span className="font-semibold text-[#003B1B]">
+                    ${budget.limit.toFixed(2)}
+                  </span>{" "}
+                  left
+                </p>
+                <Button
+                  text="Delete"
+                  className="border-none text-red-600"
+                  onClick={() => handelDelete(budget.id)}
+                />
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="col-span-full">
+            <EmptyCard
+              icon={<FaChartPie />}
+              title="No budget categories yet"
+              text="Create monthly spending envelopes like Groceries, Housing, or Dining to track how much you have left."
+              buttons={[
+                {
+                  text: "Create first budget",
+                  variant: "secondary",
+                  onClick: () => setShowForm(true),
+                },
+              ]}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

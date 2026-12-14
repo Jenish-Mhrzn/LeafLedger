@@ -23,7 +23,7 @@ const Sidebar = ({
   return (
     <aside
       id="dashboard-sidebar"
-      className={`fixed w-60 h-screen bg-white z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static border-r`}
+      className={`fixed w-60 h-screen bg-white z-20 ${sideBarOpen ? "translate-x-0" : "-translate-x-64"} lg:translate-x-0 lg:static border-r border-neutral-300`}
       aria-label="Dashboard navigation"
     >
       <div className="flex flex-col h-full px-4 py-3">

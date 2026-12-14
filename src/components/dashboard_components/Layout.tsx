@@ -5,10 +5,10 @@ import AddTransactionModal, { type Transaction } from "./AddTransactionModal";
 import { Outlet, useLocation } from "react-router-dom";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { MdOutlineFileDownload } from "react-icons/md";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import { db } from "../../lib/firebase";
 import { useAuth } from "../../context/AuthContext";
 import { getTransactions } from "../../services/transactionService";
+import type { Budget } from "../../types/Types";
+import { getBudgets } from "../../services/budgerService";
 
 type PagePath =
   | "/dashboard"
@@ -26,10 +26,10 @@ const Layout = () => {
   const [sideBarOpen, setSideBarOpen] = useState(false);
   const [showAddTransaction, setShowAddTransaction] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [bugets, setBudgets] = useState<Budget[]>([]);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
   const location = useLocation();
   const { user } = useAuth();
-
 
   //getting transaction for the total entries count
   useEffect(() => {
@@ -43,6 +43,33 @@ const Layout = () => {
 
     return () => unsubscribe();
   }, [user]);
+
+  const transactionsForMonth = transactions.filter((transaction) => {
+    if (!transaction.date) return false;
+    const [year, month] = transaction.date.split("-").map(Number);
+    if (!year || !month) return false;
+    return (
+      month - 1 === selectedMonth.getMonth() &&
+      year === selectedMonth.getFullYear()
+    );
+  });
+
+  const transactionCount = transactionsForMonth.length;
+
+  //getting budgets for the toral entries count
+  useEffect(() => {
+    if (!user) {
+      setBudgets([]);
+      return;
+    }
+    const unsubscribe = getBudgets(user.uid, (data) => {
+      setBudgets(data);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const budgetCount = bugets.length;
 
   // calender handler
   const handleMonthChange = (direction: number) => {
@@ -62,18 +89,6 @@ const Layout = () => {
     month: "long",
   });
 
-  const transactionsForMonth = transactions.filter((transaction) => {
-    if (!transaction.date) return false;
-    const [year, month] = transaction.date.split("-").map(Number);
-    if (!year || !month) return false;
-    return (
-      month - 1 === selectedMonth.getMonth() &&
-      year === selectedMonth.getFullYear()
-    );
-  });
-
-  const transactionCount = transactionsForMonth.length;
-
   //page title and subtitles
   const pageMeta: Record<PagePath, { title: string; subtitle: string }> = {
     "/dashboard": {
@@ -87,7 +102,7 @@ const Layout = () => {
     },
     "/dashboard/budgetplanner": {
       title: "Budget category planner",
-      subtitle: "0 spending envelopes created",
+      subtitle: `${budgetCount} spending envelopes created`,
     },
     "/dashboard/cashflow": {
       title: "Savings & cashflow overview",
@@ -141,7 +156,7 @@ const Layout = () => {
         onAddTransaction={openAddTransaction}
       />
       <main className="flex-1 overflow-y-auto  ">
-        <header className=" py-3 border-b bg-white ">
+        <header className=" py-3 border-b bg-white border-neutral-300 ">
           <div className=" flex justify-between items-center px-10">
             <button
               type="button"

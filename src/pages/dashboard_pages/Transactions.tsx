@@ -4,16 +4,7 @@ import { FaArrowRightArrowLeft } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
 import GridCard from "../../components/dashboard_components/GridCard";
 import type { DashboardOutletContext } from "../../components/dashboard_components/Layout";
-import {
-  collection,
-  where,
-  query,
-  onSnapshot,
-  deleteDoc,
-  doc,
-} from "firebase/firestore";
 import { useAuth } from "../../context/AuthContext";
-import { db } from "../../lib/firebase";
 import type { Transaction } from "../../components/dashboard_components/AddTransactionModal";
 import { CiSearch } from "react-icons/ci";
 import Button from "../../components/Button";
@@ -87,6 +78,8 @@ const Transactions = () => {
     return Number.isNaN(time) ? 0 : time;
   };
 
+  const totalTranscation=transactions.length
+
   return (
     <div className="p-10  ">
       <div className="grid grid-cols-3 gap-3 mb-6">
@@ -112,7 +105,7 @@ const Transactions = () => {
       ) : (
         <div>
           {transactions.length > 0 ? (
-            <div className="bg-white border border-neutral-300 rounded-2xl overflow-hidden">
+            <div className="bg-white border border-neutral-300 rounded-2xl overflow-hidden shadow-xl">
               <div className="flex justify-between px-3 py-3">
                 <div className="flex items-center gap-2 bg-stone-100 p-2 rounded-xl">
                   <CiSearch />
@@ -138,26 +131,26 @@ const Transactions = () => {
                     <option value="oldest">Oldest</option>
                   </select>
                   <Button
-                    text="All"
+                    text={`All (${totalTranscation})`}
                     variant="primary"
-                    className="bg-stone-100"
+                    className={` ${type == "All" ? "bg-[#003B1B] text-white" : "bg-stone-100"}`}
                     onClick={() => setType("All")}
                   />
                   <Button
                     text="Expense"
                     variant="primary"
-                    className="bg-stone-100"
+                    className={` ${type == "expense" ? "bg-[#003B1B] text-white" : "bg-stone-100"}`}
                     onClick={() => setType("expense")}
                   />
                   <Button
                     text="Income"
                     variant="primary"
-                    className="bg-stone-100"
+                    className={` ${type == "income" ? "bg-[#003B1B] text-white" : "bg-stone-100"}`}
                     onClick={() => setType("income")}
                   />
                 </div>
               </div>
-              <table className="w-full text-left">
+              <table className="w-full text-left ">
                 <thead className="bg-stone-100 border-b border-neutral-300">
                   <tr>
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
