@@ -4,16 +4,20 @@ import { FaArrowRightArrowLeft } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
 import GridCard from "../../components/dashboard_components/GridCard";
 import type { DashboardOutletContext } from "../../components/dashboard_components/Layout";
-import { collection, addDoc, where, query, getDocs } from "firebase/firestore";
+import { collection, where, query, getDocs } from "firebase/firestore";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../lib/firebase";
 import type { Transaction } from "../../components/dashboard_components/AddTransactionModal";
+import { CiSearch } from "react-icons/ci";
+import Button from "../../components/Button";
 
 const Transactions = () => {
   const { openAddTransaction } = useOutletContext<DashboardOutletContext>();
   const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [type, setType] = useState("All");
+  const [search, setSearch] = useState("");
 
   //get transactions
   const fetchTransactions = async () => {
@@ -94,6 +98,46 @@ const Transactions = () => {
         <div>
           {transactions.length > 0 ? (
             <div className="bg-white border border-neutral-300 rounded-2xl overflow-hidden">
+              <div className="flex justify-between px-3 py-3">
+                <div className="flex items-center gap-2 bg-stone-100 p-2 rounded-xl">
+                  <CiSearch />
+                  <input
+                    type="text"
+                    placeholder="Search merchant or category"
+                    className="w-sm outline-none"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <select
+                    name="sort"
+                    id=""
+                    className=" px-2 py-2 rounded-xl bg-stone-100"
+                  >
+                    <option value="">Latest</option>
+                    <option value="">Oldest</option>
+                  </select>
+                  <Button
+                    text="All"
+                    variant="primary"
+                    className="bg-stone-100"
+                    onClick={() => setType("All")}
+                  />
+                  <Button
+                    text="Expense"
+                    variant="primary"
+                    className="bg-stone-100"
+                    onClick={() => setType("expense")}
+                  />
+                  <Button
+                    text="Income"
+                    variant="primary"
+                    className="bg-stone-100"
+                    onClick={() => setType("income")}
+                  />
+                </div>
+              </div>
               <table className="w-full text-left">
                 <thead className="bg-stone-100 border-b border-neutral-300">
                   <tr>
@@ -109,40 +153,54 @@ const Transactions = () => {
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Type
                     </th>
-                    <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
+                    {/* <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Status
-                    </th>
+                    </th> */}
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Amount
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((transc, index) => (
-                    <tr
-                      key={transc.id || index}
-                      className="border-b border-neutral-200 last:border-b-0"
-                    >
-                      <td className="px-4 py-3 text-sm text-neutral-700">
-                        {transc.date}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-neutral-700">
-                        {transc.note || "-"}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-neutral-700">
-                        {transc.category}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-neutral-700">
-                        {transc.type}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-neutral-700">
+                  {transactions
+                    .filter((item) =>
+                      type == "All" ? true : item.type == type,
+                    )
+                    .filter(
+                      (item) =>
+                        item.category
+                          .toLowerCase()
+                          .includes(search.toLowerCase()) ||
+                        item.merchant
+                          .toLowerCase()
+                          .includes(search.toLowerCase()),
+                    )
+                    .map((transc, index) => (
+                      <tr
+                        key={transc.id || index}
+                        className="border-b border-neutral-200 last:border-b-0"
+                      >
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          {transc.date}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          {transc.merchant || transc.note ||  "-"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          {transc.category}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          {transc.type}
+                        </td>
+                        {/* <td className="px-4 py-3 text-sm text-neutral-700">
                         Completed
-                      </td>
-                      <td className="px-4 py-3 text-sm text-neutral-700">
-                        {transc.type === "expense" ? "-" : "+"}${transc.amount}
-                      </td>
-                    </tr>
-                  ))}
+                      </td> */}
+                        <td className="px-4 py-3 text-sm text-neutral-700">
+                          {transc.type === "expense" ? "-" : "+"}$
+                          {transc.amount}
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>

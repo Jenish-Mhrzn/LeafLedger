@@ -10,7 +10,7 @@ export type Transaction = {
   amount: number;
   category: string;
   date: string;
-  note: string;
+  merchant: string;
 };
 
 type AddTransactionModalProps = {
@@ -24,7 +24,7 @@ const initialForm = {
   amount: "",
   category: "",
   date: "",
-  note: "",
+  merchant: "",
 };
 
 const AddTransactionModal = ({
@@ -34,7 +34,6 @@ const AddTransactionModal = ({
 }: AddTransactionModalProps) => {
   const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
-  
 
   if (!open) return null;
 
@@ -60,7 +59,7 @@ const AddTransactionModal = ({
         amount: Number(form.amount),
         category: form.category,
         date: form.date,
-        note: form.note,
+        merchant: form.merchant,
       });
 
       console.log("Transaction added successfully");
@@ -113,7 +112,7 @@ const AddTransactionModal = ({
               amount: Number(form.amount) || 0,
               category: form.category.trim() || "Uncategorized",
               date: form.date,
-              note: form.note.trim(),
+              merchant: form.merchant.trim(),
             });
             setForm(initialForm);
           }}
@@ -163,13 +162,13 @@ const AddTransactionModal = ({
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700 md:col-span-2">
-            Note
+            Merchant
             <input
-              name="note"
+              name="merchant"
               type="text"
-              placeholder="Optional note"
+              placeholder="merchant name"
               className="border border-neutral-400 rounded-xl p-2 outline-none"
-              value={form.note}
+              value={form.merchant}
               onChange={handleChange}
             />
           </label>
