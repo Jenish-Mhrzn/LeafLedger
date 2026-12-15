@@ -157,7 +157,7 @@ const Transactions = () => {
                       Date
                     </th>
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
-                      Merchant
+                      Merchant/Description
                     </th>
                     <th className="px-4 py-3 text-sm font-semibold text-neutral-700">
                       Category

@@ -197,11 +197,11 @@ const AddTransactionModal = ({
             )}
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700 md:col-span-2">
-            Merchant
+            Merchant/Description
             <input
               name="merchant"
               type="text"
-              placeholder="merchant name"
+              placeholder="merchant name or description"
               className={`border rounded-xl p-2 outline-none ${
                 errors.merchant ? "border-red-500" : "border-neutral-400"
               }`}

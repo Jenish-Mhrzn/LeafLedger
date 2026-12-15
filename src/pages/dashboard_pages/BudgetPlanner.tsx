@@ -8,12 +8,17 @@ import { db } from "../../lib/firebase";
 import { deleteBudget, getBudgets } from "../../services/budgerService";
 import type { Budget } from "../../types/Types";
 import ProgressBar from "../../components/ProgressBar";
+import { getTransactions } from "../../services/transactionService";
+import type { Transaction } from "../../components/dashboard_components/AddTransactionModal";
+import GridCard from "../../components/dashboard_components/GridCard";
 
 const BudgetPlanner = () => {
   const [showForm, setShowForm] = useState(false);
   const { user } = useAuth();
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [loading, setLoading] = useState(true);
+  const [transactionData, setTransactionData] = useState<Transaction[]>([]);
+  const [expenses, setExpenses] = useState<Transaction[]>([]);
 
   const initialValue = { name: "", limit: "" };
   const [form, setForm] = useState(initialValue);
@@ -27,6 +32,20 @@ const BudgetPlanner = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
+
+    //to prevent user from creating budgert above available
+    const budgetLimit = Number(form.limit);
+    if (budgetLimit <= 0) {
+      alert("Budget limit must be greater than 0.");
+      return;
+    }
+
+    if (budgetLimit > availableAmount) {
+      alert(
+        `You only have $${availableAmount.toFixed(2)} available to allocate.`,
+      );
+      return;
+    }
     try {
       await addDoc(collection(db, "budgets"), {
         userId: user.uid,
@@ -62,6 +81,47 @@ const BudgetPlanner = () => {
     }
   };
 
+  //calling transaction method to get all the income details
+  useEffect(() => {
+    if (!user) return;
+    const unsubscribe = getTransactions(user.uid, (data) => {
+      setTransactionData(data);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const totalIncome = transactionData
+    .filter((trans) => trans.type == "income")
+    .reduce((total, trans) => total + trans.amount, 0);
+
+  const totalAllocated = budgets.reduce(
+    (total, budget) => total + budget.limit,
+    0,
+  );
+
+  const availableAmount = totalIncome - totalAllocated;
+
+  //for calculating the expenses
+  useEffect(() => {
+    if (!user) return;
+    const unsubscribe = getTransactions(user.uid, (data) => {
+      setExpenses(data);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const getSpentAmount = (budgetName: string) => {
+    return expenses
+      .filter(
+        (expense) =>
+          expense.type === "expense" &&
+          expense.category.toLowerCase() === budgetName.toLowerCase(),
+      )
+      .reduce((total, expense) => total + expense.amount, 0);
+  };
+
   return (
     <div className="p-10 ">
       {showForm && (
@@ -84,6 +144,7 @@ const BudgetPlanner = () => {
                 value={form.name}
                 onChange={handleChange}
                 className="border border-neutral-400 rounded-xl p-2 outline-none"
+                required
               />
             </label>
             <label className="flex flex-col gap-1 text-sm text-neutral-700">
@@ -97,6 +158,7 @@ const BudgetPlanner = () => {
                 value={form.limit}
                 onChange={handleChange}
                 className="border border-neutral-400 rounded-xl p-2 outline-none"
+                required
               />
             </label>
             <div className="md:col-span-2 flex gap-3">
@@ -112,64 +174,96 @@ const BudgetPlanner = () => {
         </div>
       )}
       {budgets.length > 0 ? (
-        <div className="flex justify-end mb-5">
-          <Button
-            text="+ Create budget"
-            variant="secondary"
-            onClick={() => setShowForm(true)}
-          />
+        <div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <GridCard
+              title="Total income"
+              money={`$${totalIncome.toFixed(2)}`}
+              desc="Your total income"
+              className="text-green-500"
+            />
+
+            <GridCard
+              title="Allocated budget"
+              money={`$${totalAllocated.toFixed(2)}`}
+              desc="Total budget limits"
+              className="text-red-500"
+            />
+
+            <GridCard
+              title="Available to allocate"
+              money={`$${availableAmount.toFixed(2)}`}
+              desc="Income remaining for budgets"
+              className="text-blue-400"
+            />
+          </div>
+          <div className="flex justify-end mb-5">
+            <Button
+              text="+ Create budget"
+              variant="secondary"
+              onClick={() => setShowForm(true)}
+            />
+          </div>
         </div>
-      ) : (
-        null
-      )}
+      ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {loading ? (
           <p>Loading budgets...</p>
         ) : budgets.length > 0 ? (
-          budgets.map((budget) => (
-            <div
-              key={budget.id}
-              className="bg-white border border-neutral-200 rounded-2xl p-5"
-            >
-              {/* Budget name and limit */}
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="font-semibold text-lg text-[#003B1B]">
-                  {budget.name}
-                </h2>
+          budgets.map((budget) => {
+            const spent = getSpentAmount(budget.name);
+            const remaining = budget.limit - spent;
+            const percentage = (spent / budget.limit) * 100;
+            return (
+              <div
+                key={budget.id}
+                className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-xl"
+              >
+                {/* Budget name and limit */}
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="font-semibold text-lg text-[#003B1B]">
+                    {budget.name}
+                  </h2>
 
-                <span className="text-sm text-neutral-500">0%</span>
-              </div>
+                  <span className="text-sm text-neutral-500">
+                    {Math.round(
+                      Math.min(100, Math.max(0, (spent / budget.limit) * 100)),
+                    )}
+                    %
+                  </span>
+                </div>
 
-              {/* Budget amount */}
-              <p className="text-sm text-neutral-600 mb-3">
-                $0.00 spent of ${budget.limit.toFixed(2)}
-              </p>
-
-              {/* Progress bar */}
-              <ProgressBar
-                value={0}
-                max={budget.limit}
-                label={`${budget.name} budget progress`}
-                className="mb-3"
-              />
-
-              {/* Amount left */}
-              <div className="flex justify-between items-center">
-                <p className="text-sm text-neutral-600">
-                  <span className="font-semibold text-[#003B1B]">
-                    ${budget.limit.toFixed(2)}
-                  </span>{" "}
-                  left
+                {/* Budget amount */}
+                <p className="text-sm text-neutral-600 mb-3">
+                  ${spent.toFixed(2)} spent of ${budget.limit.toFixed(2)}
                 </p>
-                <Button
-                  text="Delete"
-                  className="border-none text-red-600"
-                  onClick={() => handelDelete(budget.id)}
+
+                {/* Progress bar */}
+                <ProgressBar
+                  value={spent}
+                  max={budget.limit}
+                  label={`${budget.name} budget progress`}
+                  className="mb-3"
                 />
+
+                {/* Amount left */}
+                <div className="flex justify-between items-center">
+                  <p className="text-sm text-neutral-600">
+                    <span className="font-semibold text-[#003B1B]">
+                      ${remaining.toFixed(2)}
+                    </span>{" "}
+                    left
+                  </p>
+                  <Button
+                    text="Delete"
+                    className="border-none text-red-600"
+                    onClick={() => handelDelete(budget.id)}
+                  />
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         ) : (
           <div className="col-span-full">
             <EmptyCard
