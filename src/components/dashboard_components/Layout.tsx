@@ -156,7 +156,7 @@ const Layout = () => {
         onAddTransaction={openAddTransaction}
       />
       <main className="flex-1 overflow-y-auto  ">
-        <header className=" py-3 border-b bg-white border-neutral-300 ">
+        <header className=" py-3 border-b bg-white border-neutral-300 sticky top-0 left-0 right-0 ">
           <div className=" flex justify-between items-center px-10">
             <button
               type="button"

@@ -3,7 +3,7 @@ import { FaChartPie } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
 import Button from "../../components/Button";
 import { useAuth } from "../../context/AuthContext";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { deleteBudget, getBudgets } from "../../services/budgerService";
 import type { Budget } from "../../types/Types";
@@ -19,6 +19,7 @@ const BudgetPlanner = () => {
   const [loading, setLoading] = useState(true);
   const [transactionData, setTransactionData] = useState<Transaction[]>([]);
   const [expenses, setExpenses] = useState<Transaction[]>([]);
+  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
 
   const initialValue = { name: "", limit: "" };
   const [form, setForm] = useState(initialValue);
@@ -47,12 +48,20 @@ const BudgetPlanner = () => {
       return;
     }
     try {
-      await addDoc(collection(db, "budgets"), {
-        userId: user.uid,
-        name: form.name.trim(),
-        limit: Number(form.limit),
-      });
+      if (editingBudget) {
+        await updateDoc(doc(db, "budgets", editingBudget.id), {
+          name: form.name.trim(),
+          limit: budgetLimit,
+        });
+      } else {
+        await addDoc(collection(db, "budgets"), {
+          userId: user.uid,
+          name: form.name.trim(),
+          limit: Number(form.limit),
+        });
+      }
       setShowForm(false);
+      setEditingBudget(null);
       setForm(initialValue);
     } catch (err) {
       console.log(err);
@@ -79,6 +88,16 @@ const BudgetPlanner = () => {
     } catch (err) {
       console.log("unable to delete", err);
     }
+  };
+
+  //update budget
+  const handleEdit = (budget: Budget) => {
+    setEditingBudget(budget);
+    setForm({
+      name: budget.name,
+      limit: String(budget.limit),
+    });
+    setShowForm(true);
   };
 
   //calling transaction method to get all the income details
@@ -162,7 +181,11 @@ const BudgetPlanner = () => {
               />
             </label>
             <div className="md:col-span-2 flex gap-3">
-              <Button type="submit" text="Save category" variant="secondary" />
+              <Button
+                type="submit"
+                text={editingBudget ? "Save Change" : "Save Category"}
+                variant="secondary"
+              />
               <Button
                 type="button"
                 text="Cancel"
@@ -214,7 +237,7 @@ const BudgetPlanner = () => {
           budgets.map((budget) => {
             const spent = getSpentAmount(budget.name);
             const remaining = budget.limit - spent;
-            const percentage = (spent / budget.limit) * 100;
+            // const percentage = (spent / budget.limit) * 100;
             return (
               <div
                 key={budget.id}
@@ -255,11 +278,19 @@ const BudgetPlanner = () => {
                     </span>{" "}
                     left
                   </p>
-                  <Button
-                    text="Delete"
-                    className="border-none text-red-600"
-                    onClick={() => handelDelete(budget.id)}
-                  />
+                  <div>
+                    <Button
+                      text="Edit"
+                      variant="primary"
+                      onClick={() => handleEdit(budget)}
+                      className="border-none "
+                    />
+                    <Button
+                      text="Delete"
+                      className="border-none text-red-600"
+                      onClick={() => handelDelete(budget.id)}
+                    />
+                  </div>
                 </div>
               </div>
             );
