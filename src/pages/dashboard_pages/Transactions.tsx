@@ -78,7 +78,7 @@ const Transactions = () => {
     return Number.isNaN(time) ? 0 : time;
   };
 
-  const totalTranscation=transactions.length
+  const totalTranscation = transactions.length;
 
   return (
     <div className="p-10  ">
@@ -93,6 +93,7 @@ const Transactions = () => {
           title="Total expenses"
           money={`-$${totalExpense.toFixed(2)}`}
           desc={`${totalTransc} transactions`}
+          className="text-red-500"
         />
         <GridCard
           title="Net cashflow"
@@ -205,7 +206,9 @@ const Transactions = () => {
                           {transc.merchant || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.category}
+                          {transc.category === "Other" && transc.description
+                            ? `${transc.category} - ${transc.description}`
+                            : transc.category}
                         </td>
                         <td className="px-4 py-3 text-sm text-neutral-700">
                           {transc.type}

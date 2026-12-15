@@ -1,8 +1,10 @@
-﻿import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import Button from "../Button";
 import { collection, addDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useAuth } from "../../context/AuthContext";
+import { getBudgets } from "../../services/budgerService";
+import type { Budget } from "../../types/Types";
 
 export type Transaction = {
   id: string;
@@ -11,7 +13,7 @@ export type Transaction = {
   category: string;
   date: string;
   merchant: string;
-  note?: string;
+  description?: string;
 };
 
 type AddTransactionModalProps = {
@@ -26,6 +28,7 @@ const initialForm = {
   category: "",
   date: "",
   merchant: "",
+  description: "",
 };
 
 type FormErrors = Partial<Record<keyof typeof initialForm, string>>;
@@ -38,6 +41,19 @@ const AddTransactionModal = ({
   const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
+
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+
+  //calling the getBudget
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = getBudgets(user.uid, (data) => {
+      setBudgets(data);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   if (!open) return null;
 
@@ -66,6 +82,9 @@ const AddTransactionModal = ({
     if (!form.category.trim()) nextErrors.category = "Category is required";
     if (!form.date) nextErrors.date = "Date is required";
     if (!form.merchant.trim()) nextErrors.merchant = "Merchant is required";
+    if (form.category === "Other" && !form.description.trim()) {
+      nextErrors.description = "Please enter a description.";
+    }
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -82,6 +101,7 @@ const AddTransactionModal = ({
         category: form.category.trim(),
         date: form.date,
         merchant: form.merchant.trim(),
+        description: form.category === "Other" ? form.description.trim() : "",
       });
     } catch (error) {
       console.error("Error adding transaction:", error);
@@ -167,20 +187,44 @@ const AddTransactionModal = ({
           </label>
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Category
-            <input
+            <select
               name="category"
-              type="text"
-              placeholder="e.g. Groceries"
               className={`border rounded-xl p-2 outline-none ${
                 errors.category ? "border-red-500" : "border-neutral-400"
               }`}
               value={form.category}
               onChange={handleChange}
-            />
+            >
+              <option value="">Select category</option>
+
+              {budgets.map((budget) => (
+                <option key={budget.id} value={budget.name}>
+                  {budget.name}
+                </option>
+              ))}
+
+              <option value="Other">Other</option>
+            </select>
             {errors.category && (
               <span className="text-xs text-red-500">{errors.category}</span>
             )}
           </label>
+          {form.category === "Other" && (
+            <label className="flex flex-col gap-1 text-sm text-neutral-700">
+              Description
+              <input
+                name="description"
+                type="text"
+                placeholder="e.g. Gaming, Movies, Gifts"
+                className="border border-neutral-400 rounded-xl p-2 outline-none"
+                value={form.description}
+                onChange={handleChange}
+              />
+            </label>
+          )}
+          {errors.description && (
+            <span className="text-xs text-red-500">{errors.description}</span>
+          )}
           <label className="flex flex-col gap-1 text-sm text-neutral-700">
             Date
             <input
@@ -213,11 +257,7 @@ const AddTransactionModal = ({
             )}
           </label>
           <div className="md:col-span-2 flex gap-3">
-            <Button
-              type="submit"
-              text="Save transaction"
-              variant="secondary"
-            />
+            <Button type="submit" text="Save transaction" variant="secondary" />
             <Button
               type="button"
               text="Cancel"
