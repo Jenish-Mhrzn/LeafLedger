@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import { FaArrowRightArrowLeft } from "react-icons/fa6";
 import EmptyCard from "../../components/dashboard_components/EmptyCard";
@@ -22,6 +22,47 @@ const Transactions = () => {
   const [type, setType] = useState("All");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // convert a date string to a timestamp for sorting (invalid/missing dates go last)
+  const toTime = (date: string) => {
+    const time = new Date(date).getTime();
+    return Number.isNaN(time) ? 0 : time;
+  };
+
+  //filter transactions
+  const filteredTransactions = useMemo(() => {
+    const q = search.toLowerCase();
+    return transactions
+      .filter((item) => (type === "All" ? true : item.type === type))
+      .filter(
+        (item) =>
+          (item.category ?? "").toLowerCase().includes(q) ||
+          (item.merchant ?? "").toLowerCase().includes(q),
+      )
+      .sort((a, b) =>
+        sort === "latest"
+          ? toTime(b.date) - toTime(a.date)
+          : toTime(a.date) - toTime(b.date),
+      );
+  }, [transactions, type, search, sort]);
+
+  //pagination
+  const itemPerPage = 5;
+  //calculating total pages
+  const totalPage = Math.ceil(filteredTransactions.length / itemPerPage);
+
+  //calculating start and end index
+  const startIndex = (currentPage - 1) * itemPerPage;
+  const endIndex = startIndex + itemPerPage;
+
+  //getting transaction for current page
+  const currentTransaction = filteredTransactions.slice(startIndex, endIndex);
+
+  // pagination go back to page 1 whenever search, filter or sort changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [type, search, sort]);
 
   //get transactions
   useEffect(() => {
@@ -71,12 +112,6 @@ const Transactions = () => {
 
   const totalNetCashFlow =
     totalIncome - totalExpense < totalIncome ? "+$" : "-$";
-
-  // convert a date string to a timestamp for sorting (invalid/missing dates go last)
-  const toTime = (date: string) => {
-    const time = new Date(date).getTime();
-    return Number.isNaN(time) ? 0 : time;
-  };
 
   const totalTranscation = transactions.length;
 
@@ -176,64 +211,104 @@ const Transactions = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions
-                    .filter((item) =>
-                      type == "All" ? true : item.type == type,
-                    )
-                    .filter(
-                      (item) =>
-                        (item.category ?? "")
-                          .toLowerCase()
-                          .includes(search.toLowerCase()) ||
-                        (item.merchant ?? "")
-                          .toLowerCase()
-                          .includes(search.toLowerCase()),
-                    )
-                    .sort((a, b) =>
-                      sort === "latest"
-                        ? toTime(b.date) - toTime(a.date)
-                        : toTime(a.date) - toTime(b.date),
-                    )
-                    .map((transc, index) => (
-                      <tr
-                        key={transc.id || index}
-                        className="border-b border-neutral-200 last:border-b-0"
-                      >
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.date}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.merchant || "-"}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.category === "Other" && transc.description
-                            ? `${transc.category} - ${transc.description}`
-                            : transc.category}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.type}
-                        </td>
-                        {/* <td className="px-4 py-3 text-sm text-neutral-700">
+                  {currentTransaction.map((transc, index) => (
+                    <tr
+                      key={transc.id || index}
+                      className="border-b border-neutral-200 last:border-b-0"
+                    >
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.date}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.merchant || "-"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.category === "Other" && transc.description
+                          ? `${transc.category} - ${transc.description}`
+                          : transc.category}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.type}
+                      </td>
+                      {/* <td className="px-4 py-3 text-sm text-neutral-700">
                         Completed
                       </td> */}
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          {transc.type === "expense" ? "-" : "+"}$
-                          {transc.amount}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-neutral-700">
-                          <button
-                            type="button"
-                            title="Delete transaction"
-                            className="p-2 rounded-lg  hover:bg-red-50 cursor-pointer"
-                            onClick={() => handleDelete(transc.id)}
-                          >
-                            <MdDelete />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        {transc.type === "expense" ? "-" : "+"}${transc.amount}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">
+                        <button
+                          type="button"
+                          title="Delete transaction"
+                          className="p-2 rounded-lg  hover:bg-red-50 cursor-pointer"
+                          onClick={() => handleDelete(transc.id)}
+                        >
+                          <MdDelete />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {filteredTransactions.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-4 py-6 text-center text-sm text-neutral-500"
+                      >
+                        No matching transactions.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
+              {filteredTransactions.length > 0 && (
+                <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-300">
+                  <p className="text-sm text-neutral-600">
+                    Showing {startIndex + 1}–
+                    {Math.min(endIndex, filteredTransactions.length)} of{" "}
+                    {filteredTransactions.length}
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 rounded-xl bg-stone-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </button>
+
+                    {Array.from({ length: totalPage }, (_, i) => i + 1).map(
+                      (page) => (
+                        <button
+                          key={page}
+                          type="button"
+                          className={`px-3 py-1.5 rounded-xl text-sm ${
+                            currentPage === page
+                              ? "bg-[#003B1B] text-white"
+                              : "bg-stone-100"
+                          }`}
+                          onClick={() => setCurrentPage(page)}
+                        >
+                          {page}
+                        </button>
+                      ),
+                    )}
+
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 rounded-xl bg-stone-100 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                      onClick={() =>
+                        setCurrentPage((p) => Math.min(totalPage, p + 1))
+                      }
+                      disabled={currentPage === totalPage}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="w-full ">
