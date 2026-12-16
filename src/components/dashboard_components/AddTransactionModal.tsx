@@ -196,14 +196,13 @@ const AddTransactionModal = ({
               onChange={handleChange}
             >
               <option value="">Select category</option>
+              <option value="Other">Salary</option>
 
               {budgets.map((budget) => (
                 <option key={budget.id} value={budget.name}>
                   {budget.name}
                 </option>
               ))}
-
-              <option value="Other">Other</option>
             </select>
             {errors.category && (
               <span className="text-xs text-red-500">{errors.category}</span>

@@ -29,6 +29,8 @@ const BudgetPlanner = () => {
     setForm((f) => ({ ...f, [name]: value }));
   };
 
+  //handle the calender
+  // const filterData=
   //add budgets
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,6 +38,17 @@ const BudgetPlanner = () => {
 
     //to prevent user from creating budgert above available
     const budgetLimit = Number(form.limit);
+
+    const budgetName = form.name;
+    const alreadyExisted = budgets.some(
+      (budget) =>
+        budget.name.trim().toLowerCase() == budgetName &&
+        budget.id != editingBudget?.id,
+    );
+    if (alreadyExisted) {
+      alert("A budget with this name already exists. Edit it instead.");
+      return;
+    }
     if (budgetLimit <= 0) {
       alert("Budget limit must be greater than 0.");
       return;

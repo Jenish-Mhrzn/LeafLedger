@@ -15,7 +15,8 @@ import {
 } from "../../services/transactionService";
 
 const Transactions = () => {
-  const { openAddTransaction } = useOutletContext<DashboardOutletContext>();
+  const { openAddTransaction, selectedMonth } =
+    useOutletContext<DashboardOutletContext>();
   const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +35,16 @@ const Transactions = () => {
   const filteredTransactions = useMemo(() => {
     const q = search.toLowerCase();
     return transactions
+      .filter((item) => {
+        if (!item.date) return false;
+
+        const [year, month] = item.date.split("-").map(Number);
+
+        return (
+          month - 1 === selectedMonth.getMonth() &&
+          year === selectedMonth.getFullYear()
+        );
+      })
       .filter((item) => (type === "All" ? true : item.type === type))
       .filter(
         (item) =>
@@ -45,7 +56,7 @@ const Transactions = () => {
           ? toTime(b.date) - toTime(a.date)
           : toTime(a.date) - toTime(b.date),
       );
-  }, [transactions, type, search, sort]);
+  }, [transactions, type, search, sort, selectedMonth]);
 
   //pagination
   const itemPerPage = 5;
@@ -62,7 +73,7 @@ const Transactions = () => {
   // pagination go back to page 1 whenever search, filter or sort changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [type, search, sort]);
+  }, [type, search, selectedMonth, sort]);
 
   //get transactions
   useEffect(() => {
@@ -87,19 +98,19 @@ const Transactions = () => {
     }
   };
 
-  const totalIncome = transactions
+  const totalIncome = filteredTransactions
     .filter((trans) => trans.type == "income")
     .reduce((total, trans) => total + trans.amount, 0);
 
-  const totalDeposite = transactions.filter(
+  const totalDeposite = filteredTransactions.filter(
     (trans) => trans.type == "income",
   ).length;
 
-  const totalExpense = transactions
+  const totalExpense = filteredTransactions
     .filter((trans) => trans.type == "expense")
     .reduce((total, trans) => total + trans.amount, 0);
 
-  const totalTransc = transactions.filter(
+  const totalTransc = filteredTransactions.filter(
     (trans) => trans.type == "expense",
   ).length;
 
@@ -113,7 +124,7 @@ const Transactions = () => {
   const totalNetCashFlow =
     totalIncome - totalExpense < totalIncome ? "+$" : "-$";
 
-  const totalTranscation = transactions.length;
+  const totalTranscation = filteredTransactions.length;
 
   return (
     <div className="p-10  ">
@@ -126,13 +137,13 @@ const Transactions = () => {
         />
         <GridCard
           title="Total expenses"
-          money={`-$${totalExpense.toFixed(2)}`}
+          money={`${totalExpense == 0 ?`$${totalExpense}.00`:`-$${totalExpense.toFixed(2)}`}`}
           desc={`${totalTransc} transactions`}
           className="text-red-500"
         />
         <GridCard
           title="Net cashflow"
-          money={`${totalNetCashFlow}${netCashFlow.toFixed(2)}`}
+          money={`${netCashFlow == 0 ?`$${netCashFlow}.00`:`${totalNetCashFlow}${netCashFlow.toFixed(2)}`}`}
           desc={`${netCashFlowDesc}`}
         />
       </div>

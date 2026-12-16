@@ -20,6 +20,7 @@ type PagePath =
 export type DashboardOutletContext = {
   openAddTransaction: () => void;
   transactions: Transaction[];
+  selectedMonth: Date;
 };
 
 const Layout = () => {
@@ -136,7 +137,8 @@ const Layout = () => {
       t.amount,
       t.category,
       t.date,
-      t.note,
+      t.merchant,
+      t.description,
     ]);
     const csv = [header, ...rows].map((row) => row.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -210,6 +212,7 @@ const Layout = () => {
             {
               openAddTransaction,
               transactions,
+              selectedMonth,
             } satisfies DashboardOutletContext
           }
         />
