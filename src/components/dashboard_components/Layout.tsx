@@ -27,7 +27,7 @@ const Layout = () => {
   const [sideBarOpen, setSideBarOpen] = useState(false);
   const [showAddTransaction, setShowAddTransaction] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [bugets, setBudgets] = useState<Budget[]>([]);
+  const [budgets, setBudgets] = useState<Budget[]>([]);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
   const location = useLocation();
   const { user } = useAuth();
@@ -64,13 +64,19 @@ const Layout = () => {
       return;
     }
     const unsubscribe = getBudgets(user.uid, (data) => {
-      setBudgets(data);
+      const currentMonth = `${selectedMonth.getFullYear()}-${String(
+        selectedMonth.getMonth() + 1,
+      ).padStart(2, "0")}`;
+      const filteredBudgets = data.filter(
+        (budget) => budget.month === currentMonth,
+      );
+      setBudgets(filteredBudgets);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user,selectedMonth]);
 
-  const budgetCount = bugets.length;
+  const budgetCount = budgets.length;
 
   // calender handler
   const handleMonthChange = (direction: number) => {

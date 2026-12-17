@@ -3,4 +3,5 @@ export type Budget = {
   userId: string;
   name: string;
   limit: number;
+  month: string;
 };

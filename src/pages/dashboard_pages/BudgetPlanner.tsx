@@ -11,8 +11,11 @@ import ProgressBar from "../../components/ProgressBar";
 import { getTransactions } from "../../services/transactionService";
 import type { Transaction } from "../../components/dashboard_components/AddTransactionModal";
 import GridCard from "../../components/dashboard_components/GridCard";
+import type { DashboardOutletContext } from "../../components/dashboard_components/Layout";
+import { useOutletContext } from "react-router-dom";
 
 const BudgetPlanner = () => {
+  const { selectedMonth } = useOutletContext<DashboardOutletContext>();
   const [showForm, setShowForm] = useState(false);
   const { user } = useAuth();
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -54,11 +57,23 @@ const BudgetPlanner = () => {
       return;
     }
 
-    if (budgetLimit > availableAmount) {
-      alert(
-        `You only have $${availableAmount.toFixed(2)} available to allocate.`,
-      );
+    const availableForBudget = editingBudget
+      ? availableAmount + editingBudget.limit
+      : availableAmount;
+
+    if (budgetLimit > availableForBudget) {
+      alert("Budget exceeds available balance");
       return;
+    }
+    if (editingBudget) {
+      const spentAmount = getSpentAmount(editingBudget.name);
+
+      if (budgetLimit < spentAmount) {
+        alert(
+          `Budget cannot be less than the amount already spent (Rs. ${spentAmount}).`,
+        );
+        return;
+      }
     }
     try {
       if (editingBudget) {
@@ -71,6 +86,7 @@ const BudgetPlanner = () => {
           userId: user.uid,
           name: form.name.trim(),
           limit: Number(form.limit),
+          month: `${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth() + 1).padStart(2, "0")}`,
         });
       }
       setShowForm(false);
@@ -85,12 +101,18 @@ const BudgetPlanner = () => {
   useEffect(() => {
     if (!user) return;
     const unsubscribe = getBudgets(user.uid, (data) => {
-      setBudgets(data);
+      const currentMonth = `${selectedMonth.getFullYear()}-${String(
+        selectedMonth.getMonth() + 1,
+      ).padStart(2, "0")}`;
+      const filteredBudgets = data.filter(
+        (budget) => budget.month === currentMonth,
+      );
+      setBudgets(filteredBudgets);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, selectedMonth]);
 
   //delete budget
   const handelDelete = async (id: string) => {
@@ -124,7 +146,16 @@ const BudgetPlanner = () => {
   }, [user]);
 
   const totalIncome = transactionData
-    .filter((trans) => trans.type == "income")
+    .filter((trans) => {
+      if (trans.type !== "income" || !trans.date) return false;
+
+      const [year, month] = trans.date.split("-").map(Number);
+
+      return (
+        year === selectedMonth.getFullYear() &&
+        month - 1 === selectedMonth.getMonth()
+      );
+    })
     .reduce((total, trans) => total + trans.amount, 0);
 
   const totalAllocated = budgets.reduce(
@@ -146,11 +177,18 @@ const BudgetPlanner = () => {
 
   const getSpentAmount = (budgetName: string) => {
     return expenses
-      .filter(
-        (expense) =>
-          expense.type === "expense" &&
-          expense.category.toLowerCase() === budgetName.toLowerCase(),
-      )
+      .filter((expense) => {
+        if (expense.type !== "expense" || !expense.date) return false;
+
+        const [year, month] = expense.date.split("-").map(Number);
+
+        return (
+          expense.category.trim().toLowerCase() ===
+            budgetName.trim().toLowerCase() &&
+          year === selectedMonth.getFullYear() &&
+          month - 1 === selectedMonth.getMonth()
+        );
+      })
       .reduce((total, expense) => total + expense.amount, 0);
   };
 

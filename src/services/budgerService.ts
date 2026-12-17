@@ -5,13 +5,12 @@ import {
   onSnapshot,
   doc,
   deleteDoc,
-  updateDoc,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import type { Budget } from "../types/Types";
 
 //get budget
-export const getBudgets =  (
+export const getBudgets = (
   userId: string,
   callback: (budget: Budget[]) => void,
 ) => {
@@ -30,9 +29,9 @@ export const getBudgets =  (
 };
 
 //delete budget
-export const deleteBudget = async (id: string)=>{
-  await deleteDoc(doc(db,"budgets",id))
-}
+export const deleteBudget = async (id: string) => {
+  await deleteDoc(doc(db, "budgets", id));
+};
 
 // //update buget
 // export const updateBudget = async (id: string) => {
