@@ -113,7 +113,7 @@ const Layout = () => {
     },
     "/dashboard/cashflow": {
       title: "Savings & cashflow overview",
-      subtitle: "No saving post or cashflow history yet",
+      subtitle: "Track income, spending, and progress toward your savings goals.",
     },
     "/dashboard/bills": {
       title: "Recurring bills",
